@@ -1,0 +1,8 @@
+
+from transformers import AutoConfig, AutoModelForImageTextToText
+from nemo_automodel.components.models.qwen3_vl_uniform.modeling_qwen3_vl import Qwen3VLUniformForConditionalGeneration
+from nemo_automodel.components.models.qwen3_vl_uniform.configuration_qwen3_vl import Qwen3VLUniformConfig
+
+target_model_type = "qwen3_vl_uniform"
+AutoConfig.register(target_model_type, Qwen3VLUniformConfig)
+AutoModelForImageTextToText.register(Qwen3VLUniformConfig, Qwen3VLUniformForConditionalGeneration)

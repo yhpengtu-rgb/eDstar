@@ -1,0 +1,513 @@
+W0313 16:52:38.522000 359896 site-packages/torch/distributed/run.py:774] 
+W0313 16:52:38.522000 359896 site-packages/torch/distributed/run.py:774] *****************************************
+W0313 16:52:38.522000 359896 site-packages/torch/distributed/run.py:774] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W0313 16:52:38.522000 359896 site-packages/torch/distributed/run.py:774] *****************************************
+grouped_gemm is not available. Please run:pip install git+https://github.com/fanshiqing/grouped_gemm@v1.1.4grouped_gemm is not available. Please run:pip install git+https://github.com/fanshiqing/grouped_gemm@v1.1.4
+
+/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/megatron_fsdp/utils.py:109: UserWarning: Transformer Engine and Apex are not installed. Falling back to local implementations of multi_tensor_applier and multi_tensor_scale
+  warnings.warn(
+/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/megatron_fsdp/utils.py:109: UserWarning: Transformer Engine and Apex are not installed. Falling back to local implementations of multi_tensor_applier and multi_tensor_scale
+  warnings.warn(
+cfg-path: examples/vlm_finetune/qwen3/qwen3_vl_b4_mask_4b_instruct_mmfineresone.yaml
+cfg-path: examples/vlm_finetune/qwen3/qwen3_vl_b4_mask_4b_instruct_mmfineresone.yaml
+> initializing torch distributed with 2 workers.
+2026-03-13 16:53:51 | INFO | nemo_automodel.components.loggers.log_utils | Setting logging level to 20
+2026-03-13 16:53:51 | INFO | root | Experiment_details:
+2026-03-13 16:53:51 | INFO | root | Timestamp: '2026-03-13T16:53:51'
+2026-03-13 16:53:51 | INFO | root | User: root
+2026-03-13 16:53:51 | INFO | root | Host: str2str--7491c0efb757-mgnl5xhhkb
+2026-03-13 16:53:51 | INFO | root | World size: 2
+2026-03-13 16:53:51 | INFO | root | Backend: nccl
+2026-03-13 16:53:51 | INFO | root | Recipe: FinetuneRecipeForVLM
+2026-03-13 16:53:51 | INFO | root | Model name: pretrained_models/Qwen/Qwen3-VL-Block-4B-Instruct
+step_scheduler:
+  global_batch_size: 256
+  local_batch_size: 1
+  ckpt_every_steps: 1000
+  num_epochs: 1
+dist_env:
+  backend: nccl
+  timeout_minutes: 10
+rng:
+  _target_: nemo_automodel.components.training.rng.StatefulRNG
+  seed: 42
+  ranked: true
+model:
+  _target_: nemo_automodel.NeMoAutoModelForImageTextToText.from_pretrained
+  pretrained_model_name_or_path: pretrained_models/Qwen/Qwen3-VL-Block-4B-Instruct
+  attn_implementation: flash_attention_2
+  torch_dtype: torch.bfloat16
+processor:
+  _target_: transformers.models.auto.processing_auto.AutoProcessor.from_pretrained
+  pretrained_model_name_or_path: pretrained_models/Qwen/Qwen3-VL-Block-4B-Instruct
+  min_pixels: 65536
+  max_pixels: 4194304
+checkpoint:
+  enabled: true
+  checkpoint_dir: exps/qwen3_vl_b4_mask_4b_instruct
+  model_save_format: torch_save
+distributed:
+  _target_: nemo_automodel.components.distributed.fsdp2.FSDP2Manager
+  dp_size: null
+  tp_size: 1
+  cp_size: 1
+  sequence_parallel: false
+  activation_checkpointing: false
+loss_fn:
+  _target_: nemo_automodel.components.loss.chunked_ce.ChunkedCrossEntropy
+  chunk_len: 32
+dataset:
+  _target_: nemo_automodel.components.datasets.vlm.datasets.qwen_vl_dataset
+  path_or_dataset: datasets/mixed-8192-b4-tiny
+  max_len: 8192
+  drop_last: true
+  root_dir: datasets
+  test_in_mmfine: true
+dataloader:
+  _target_: torchdata.stateful_dataloader.stateful_dataloader.StatefulDataLoader
+  num_workers: 8
+  pin_memory: true
+  prefetch_factor: 4
+  collate_fn:
+    _target_: nemo_automodel.components.datasets.vlm.collate_fns.qwen_vl_block_collate_fn
+    path_scheduler: CondOT
+    block_size: 4
+    prior_dist: Mask
+optimizer:
+  _target_: torch.optim.adamw.AdamW
+  lr: 2.0e-05
+  merger_lr: 2.0e-05
+  visual_lr: 2.0e-06
+  weight_decay: 0.0
+  betas:
+  - 0.9
+  - 0.95
+lr_scheduler:
+  lr_decay_style: cosine
+freeze_config:
+  freeze_embeddings: false
+  freeze_vision_tower: false
+  freeze_language_model: false
+2026-03-13 16:53:51 | INFO | root | Library versions:
+2026-03-13 16:53:51 | INFO | root | - nemo_automodel: 0.2.0 (/inspire/ssd/project/sais-bio/public/tupeng/eDstar/nemo_automodel/__init__.py)
+2026-03-13 16:53:51 | INFO | root | - transformers: 4.57.3 (/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/__init__.py)
+2026-03-13 16:53:51 | INFO | root | - torch: 2.8.0+cu128 CUDA 12.8
+2026-03-13 16:53:51 | INFO | root | No clip_grad_norm.max_norm specified in config, using default value of 1.0
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.42s/it]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.42s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.41s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.41s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.41s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.41s/it]
+2026-03-13 16:53:54 | INFO | liger_kernel.transformers.monkey_patch | There are currently no Liger kernels supported for model type: qwen3_vl_block.
+2026-03-13 16:53:54 | INFO | root | Applied liger-kernel to transformer model
+2026-03-13 16:53:54 | INFO | root | Patched model with SDPA method= [<SDPBackend.CUDNN_ATTENTION: 3>, <SDPBackend.FLASH_ATTENTION: 1>, <SDPBackend.EFFICIENT_ATTENTION: 2>, <SDPBackend.MATH: 0>]
+2026-03-13 16:53:54 | INFO | nemo_automodel.components.distributed.parallelizer | Largest ModuleList found with 36 modules
+2026-03-13 16:53:54 | INFO | nemo_automodel.components.distributed.parallelizer | Successfully extracted 36 layers using heuristic
+2026-03-13 16:54:06 | INFO | root | Model summary:
+2026-03-13 16:54:06 | INFO | root | --------------------------------
+2026-03-13 16:54:06 | INFO | root | Trainable parameters: 4,437,815,808
+2026-03-13 16:54:06 | INFO | root | Total parameters: 4,437,815,808
+2026-03-13 16:54:06 | INFO | root | Trainable parameters percentage: 100.00%
+2026-03-13 16:54:06 | INFO | root | Param L2 norm: 1535.0030
+2026-03-13 16:54:06 | INFO | root | --------------------------------
+2026-03-13 16:54:06 | INFO | nemo_automodel.recipes.vlm.finetune | Group visual_decay: 97 params, max_lr=2.0e-06, min_lr=2.0e-08
+2026-03-13 16:54:06 | INFO | nemo_automodel.recipes.vlm.finetune | Group visual_no_decay: 194 params, max_lr=2.0e-06, min_lr=2.0e-08
+2026-03-13 16:54:06 | INFO | nemo_automodel.recipes.vlm.finetune | Group language_decay: 252 params, max_lr=2.0e-05, min_lr=2.0e-07
+2026-03-13 16:54:06 | INFO | nemo_automodel.recipes.vlm.finetune | Group language_no_decay: 146 params, max_lr=2.0e-05, min_lr=2.0e-07
+2026-03-13 16:54:06 | INFO | nemo_automodel.recipes.vlm.finetune | Group merger_decay: 8 params, max_lr=2.0e-05, min_lr=2.0e-07
+2026-03-13 16:54:06 | INFO | nemo_automodel.recipes.vlm.finetune | Group merger_no_decay: 16 params, max_lr=2.0e-05, min_lr=2.0e-07
+Loading dataset from datasets/mixed-8192-b4-tiny...
+Load 1379183 samples
+[Gloo] Rank [Gloo] Rank 0 is connected to 1 peer ranks. 1Expected number of connected peer ranks is :  is connected to 11
+ peer ranks. Expected number of connected peer ranks is : 1
+2026-03-13 16:55:19 | INFO | root | Using BalanceSampler.
+Loading dataset from datasets/mixed-8192-b4-tiny...
+2026-03-13 16:55:19 | INFO | nemo_automodel.components.training.step_scheduler | max_steps not provided; will run for up to 5388 steps
+2026-03-13 16:55:19 | INFO | root | Signal handler installed for 15
+2026-03-13 16:55:19 | INFO | nemo_automodel.recipes.vlm.finetune | Building LR scheduler with total_steps=5387, warmup_steps=538, decay_style=cosine
+2026-03-13 16:55:19 | INFO | nemo_automodel.components.optim.scheduler | learning rate decay style: cosine
+2026-03-13 16:55:19 | INFO | root | Model Part 0:
+2026-03-13 16:55:19 | INFO | root | FSDPQwen3VLBlockForConditionalGeneration(
+2026-03-13 16:55:19 | INFO | root |   (model): Qwen3VLModel(
+2026-03-13 16:55:19 | INFO | root |     (visual): Qwen3VLVisionModel(
+2026-03-13 16:55:19 | INFO | root |       (patch_embed): Qwen3VLVisionPatchEmbed(
+2026-03-13 16:55:19 | INFO | root |         (proj): Conv3d(3, 1024, kernel_size=(2, 16, 16), stride=(2, 16, 16))
+2026-03-13 16:55:19 | INFO | root |       )
+2026-03-13 16:55:19 | INFO | root |       (pos_embed): Embedding(2304, 1024)
+2026-03-13 16:55:19 | INFO | root |       (rotary_pos_emb): Qwen3VLVisionRotaryEmbedding()
+2026-03-13 16:55:19 | INFO | root |       (blocks): ModuleList(
+2026-03-13 16:55:19 | INFO | root |         (0-23): 24 x FSDPQwen3VLVisionBlock(
+2026-03-13 16:55:19 | INFO | root |           (norm1): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+2026-03-13 16:55:19 | INFO | root |           (norm2): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+2026-03-13 16:55:19 | INFO | root |           (attn): Qwen3VLVisionAttention(
+2026-03-13 16:55:19 | INFO | root |             (qkv): Linear(in_features=1024, out_features=3072, bias=True)
+2026-03-13 16:55:19 | INFO | root |             (proj): Linear(in_features=1024, out_features=1024, bias=True)
+2026-03-13 16:55:19 | INFO | root |           )
+2026-03-13 16:55:19 | INFO | root |           (mlp): Qwen3VLVisionMLP(
+2026-03-13 16:55:19 | INFO | root |             (linear_fc1): Linear(in_features=1024, out_features=4096, bias=True)
+2026-03-13 16:55:19 | INFO | root |             (linear_fc2): Linear(in_features=4096, out_features=1024, bias=True)
+2026-03-13 16:55:19 | INFO | root |             (act_fn): GELUTanh()
+2026-03-13 16:55:19 | INFO | root |           )
+2026-03-13 16:55:19 | INFO | root |         )
+2026-03-13 16:55:19 | INFO | root |       )
+2026-03-13 16:55:19 | INFO | root |       (merger): Qwen3VLVisionPatchMerger(
+2026-03-13 16:55:19 | INFO | root |         (norm): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+2026-03-13 16:55:19 | INFO | root |         (linear_fc1): Linear(in_features=4096, out_features=4096, bias=True)
+2026-03-13 16:55:19 | INFO | root |         (act_fn): GELU(approximate='none')
+2026-03-13 16:55:19 | INFO | root |         (linear_fc2): Linear(in_features=4096, out_features=2560, bias=True)
+2026-03-13 16:55:19 | INFO | root |       )
+2026-03-13 16:55:19 | INFO | root |       (deepstack_merger_list): ModuleList(
+2026-03-13 16:55:19 | INFO | root |         (0-2): 3 x FSDPQwen3VLVisionPatchMerger(
+2026-03-13 16:55:19 | INFO | root |           (norm): LayerNorm((4096,), eps=1e-06, elementwise_affine=True)
+2026-03-13 16:55:19 | INFO | root |           (linear_fc1): Linear(in_features=4096, out_features=4096, bias=True)
+2026-03-13 16:55:19 | INFO | root |           (act_fn): GELU(approximate='none')
+2026-03-13 16:55:19 | INFO | root |           (linear_fc2): Linear(in_features=4096, out_features=2560, bias=True)
+2026-03-13 16:55:19 | INFO | root |         )
+2026-03-13 16:55:19 | INFO | root |       )
+2026-03-13 16:55:19 | INFO | root |     )
+2026-03-13 16:55:19 | INFO | root |     (language_model): Qwen3VLTextModel(
+2026-03-13 16:55:19 | INFO | root |       (embed_tokens): Embedding(151936, 2560)
+2026-03-13 16:55:19 | INFO | root | ...
+2026-03-13 16:55:19 | INFO | root | Optimizer:
+2026-03-13 16:55:19 | INFO | root | AdamW (
+2026-03-13 16:55:19 | INFO | root | Parameter Group 0
+2026-03-13 16:55:19 | INFO | root |     amsgrad: False
+2026-03-13 16:55:19 | INFO | root |     betas: [0.9, 0.95]
+2026-03-13 16:55:19 | INFO | root |     capturable: False
+2026-03-13 16:55:19 | INFO | root |     decoupled_weight_decay: True
+2026-03-13 16:55:19 | INFO | root |     differentiable: False
+2026-03-13 16:55:19 | INFO | root |     eps: 1e-08
+2026-03-13 16:55:19 | INFO | root |     foreach: None
+2026-03-13 16:55:19 | INFO | root |     fused: None
+2026-03-13 16:55:19 | INFO | root |     init_lr: 2e-07
+2026-03-13 16:55:19 | INFO | root |     lr: 2e-07
+2026-03-13 16:55:19 | INFO | root |     max_lr: 2e-06
+2026-03-13 16:55:19 | INFO | root |     maximize: False
+2026-03-13 16:55:19 | INFO | root |     min_lr: 2e-08
+2026-03-13 16:55:19 | INFO | root |     wd_mult: 0.0
+2026-03-13 16:55:19 | INFO | root |     weight_decay: 0.0
+2026-03-13 16:55:19 | INFO | root | 
+2026-03-13 16:55:19 | INFO | root | Parameter Group 1
+2026-03-13 16:55:19 | INFO | root |     amsgrad: False
+2026-03-13 16:55:19 | INFO | root |     betas: [0.9, 0.95]
+2026-03-13 16:55:19 | INFO | root |     capturable: False
+2026-03-13 16:55:19 | INFO | root |     decoupled_weight_decay: True
+2026-03-13 16:55:19 | INFO | root |     differentiable: False
+2026-03-13 16:55:19 | INFO | root |     eps: 1e-08
+2026-03-13 16:55:19 | INFO | root |     foreach: None
+2026-03-13 16:55:19 | INFO | root |     fused: None
+2026-03-13 16:55:19 | INFO | root |     init_lr: 2e-07
+2026-03-13 16:55:19 | INFO | root |     lr: 2e-07
+2026-03-13 16:55:19 | INFO | root |     max_lr: 2e-06
+2026-03-13 16:55:19 | INFO | root |     maximize: False
+2026-03-13 16:55:19 | INFO | root |     min_lr: 2e-08
+2026-03-13 16:55:19 | INFO | root |     wd_mult: 0.0
+2026-03-13 16:55:19 | INFO | root |     weight_decay: 0.0
+2026-03-13 16:55:19 | INFO | root | 
+2026-03-13 16:55:19 | INFO | root | Parameter Group 2
+2026-03-13 16:55:19 | INFO | root |     amsgrad: False
+2026-03-13 16:55:19 | INFO | root |     betas: [0.9, 0.95]
+2026-03-13 16:55:19 | INFO | root |     capturable: False
+2026-03-13 16:55:19 | INFO | root |     decoupled_weight_decay: True
+2026-03-13 16:55:19 | INFO | root |     differentiable: False
+2026-03-13 16:55:19 | INFO | root |     eps: 1e-08
+2026-03-13 16:55:19 | INFO | root |     foreach: None
+2026-03-13 16:55:19 | INFO | root |     fused: None
+2026-03-13 16:55:19 | INFO | root |     init_lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     max_lr: 2e-05
+2026-03-13 16:55:19 | INFO | root |     maximize: False
+2026-03-13 16:55:19 | INFO | root |     min_lr: 2.0000000000000002e-07
+2026-03-13 16:55:19 | INFO | root |     wd_mult: 0.0
+2026-03-13 16:55:19 | INFO | root |     weight_decay: 0.0
+2026-03-13 16:55:19 | INFO | root | 
+2026-03-13 16:55:19 | INFO | root | Parameter Group 3
+2026-03-13 16:55:19 | INFO | root |     amsgrad: False
+2026-03-13 16:55:19 | INFO | root |     betas: [0.9, 0.95]
+2026-03-13 16:55:19 | INFO | root |     capturable: False
+2026-03-13 16:55:19 | INFO | root |     decoupled_weight_decay: True
+2026-03-13 16:55:19 | INFO | root |     differentiable: False
+2026-03-13 16:55:19 | INFO | root |     eps: 1e-08
+2026-03-13 16:55:19 | INFO | root |     foreach: None
+2026-03-13 16:55:19 | INFO | root |     fused: None
+2026-03-13 16:55:19 | INFO | root |     init_lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     max_lr: 2e-05
+2026-03-13 16:55:19 | INFO | root |     maximize: False
+2026-03-13 16:55:19 | INFO | root |     min_lr: 2.0000000000000002e-07
+2026-03-13 16:55:19 | INFO | root |     wd_mult: 0.0
+2026-03-13 16:55:19 | INFO | root |     weight_decay: 0.0
+2026-03-13 16:55:19 | INFO | root | 
+2026-03-13 16:55:19 | INFO | root | Parameter Group 4
+2026-03-13 16:55:19 | INFO | root |     amsgrad: False
+2026-03-13 16:55:19 | INFO | root |     betas: [0.9, 0.95]
+2026-03-13 16:55:19 | INFO | root |     capturable: False
+2026-03-13 16:55:19 | INFO | root |     decoupled_weight_decay: True
+2026-03-13 16:55:19 | INFO | root |     differentiable: False
+2026-03-13 16:55:19 | INFO | root |     eps: 1e-08
+2026-03-13 16:55:19 | INFO | root |     foreach: None
+2026-03-13 16:55:19 | INFO | root |     fused: None
+2026-03-13 16:55:19 | INFO | root |     init_lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     max_lr: 2e-05
+2026-03-13 16:55:19 | INFO | root |     maximize: False
+2026-03-13 16:55:19 | INFO | root |     min_lr: 2.0000000000000002e-07
+2026-03-13 16:55:19 | INFO | root |     wd_mult: 0.0
+2026-03-13 16:55:19 | INFO | root |     weight_decay: 0.0
+2026-03-13 16:55:19 | INFO | root | 
+2026-03-13 16:55:19 | INFO | root | Parameter Group 5
+2026-03-13 16:55:19 | INFO | root |     amsgrad: False
+2026-03-13 16:55:19 | INFO | root |     betas: [0.9, 0.95]
+2026-03-13 16:55:19 | INFO | root |     capturable: False
+2026-03-13 16:55:19 | INFO | root |     decoupled_weight_decay: True
+2026-03-13 16:55:19 | INFO | root |     differentiable: False
+2026-03-13 16:55:19 | INFO | root |     eps: 1e-08
+2026-03-13 16:55:19 | INFO | root |     foreach: None
+2026-03-13 16:55:19 | INFO | root |     fused: None
+2026-03-13 16:55:19 | INFO | root |     init_lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     lr: 2.0000000000000003e-06
+2026-03-13 16:55:19 | INFO | root |     max_lr: 2e-05
+2026-03-13 16:55:19 | INFO | root |     maximize: False
+2026-03-13 16:55:19 | INFO | root |     min_lr: 2.0000000000000002e-07
+2026-03-13 16:55:19 | INFO | root |     wd_mult: 0.0
+2026-03-13 16:55:19 | INFO | root |     weight_decay: 0.0
+2026-03-13 16:55:19 | INFO | root | )
+2026-03-13 16:55:19 | INFO | root | LR scheduler:
+2026-03-13 16:55:19 | INFO | root | OptimizerParamScheduler(
+2026-03-13 16:55:19 | INFO | root |     optimizer: AdamW
+2026-03-13 16:55:19 | INFO | root |     learning_rate:
+2026-03-13 16:55:19 | INFO | root |         init_lr: 2e-07
+2026-03-13 16:55:19 | INFO | root |         max_lr: 2e-06
+2026-03-13 16:55:19 | INFO | root |         min_lr: 2e-08
+2026-03-13 16:55:19 | INFO | root |         warmup_steps: 538
+2026-03-13 16:55:19 | INFO | root |         decay_steps: 5387
+2026-03-13 16:55:19 | INFO | root |         decay_style: cosine
+2026-03-13 16:55:19 | INFO | root |     weight_decay:
+2026-03-13 16:55:19 | INFO | root |         start_wd: 1.0
+2026-03-13 16:55:19 | INFO | root |         end_wd: 1.0
+2026-03-13 16:55:19 | INFO | root |         incr_steps: 5387
+2026-03-13 16:55:19 | INFO | root |         incr_style: constant
+2026-03-13 16:55:19 | INFO | root |     current_step: 0
+2026-03-13 16:55:19 | INFO | root | )
+2026-03-13 16:55:19 | INFO | root | Step scheduler:
+2026-03-13 16:55:19 | INFO | root | - Gradient accumulation steps: 128
+2026-03-13 16:55:19 | INFO | root | - Checkpoint every steps: 1000
+2026-03-13 16:55:19 | INFO | root | - Current Epoch: 0
+2026-03-13 16:55:19 | INFO | root | - Number of epochs: 1
+2026-03-13 16:55:19 | INFO | root | - Validation every steps: None
+2026-03-13 16:55:19 | INFO | root | - Max train steps: 5388
+Load 1379183 samples
+/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/_inductor/lowering.py:7095: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/_inductor/lowering.py:7095: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/_inductor/lowering.py:7095: UserWarning: 
+Online softmax is disabled on the fly since Inductor decides to
+split the reduction. Cut an issue to PyTorch if this is an
+important use case and you want to speed it up with online
+softmax.
+
+  warnings.warn(
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/finetune.py", line 35, in <module>
+[rank0]:     main()
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/finetune.py", line 31, in main
+[rank0]:     recipe.run_train_validation_loop()
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/recipes/vlm/finetune.py", line 919, in run_train_validation_loop
+[rank0]:     log_data = self._run_train_optim_step(batches, self.max_grad_norm)
+[rank0]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/recipes/vlm/finetune.py", line 1008, in _run_train_optim_step
+[rank0]:     out = self.model(**batch)
+[rank0]:           ^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1879, in _call_impl
+[rank0]:     return inner()
+[rank0]:            ^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1827, in inner
+[rank0]:     result = forward_call(*args, **kwargs)
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/_transformers/auto_model.py", line 91, in wrapper
+[rank0]:     return func(self, *args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+[rank0]:     outputs = func(self, *args, **kwargs)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1898, in forward
+[rank0]:     outputs = self.model(
+[rank0]:               ^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+[rank0]:     outputs = func(self, *args, **kwargs)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1776, in forward
+[rank0]:     outputs = self.language_model(
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+[rank0]:     outputs = func(self, *args, **kwargs)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1396, in forward
+[rank0]:     layer_outputs = decoder_layer(
+[rank0]:                     ^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/modeling_layers.py", line 94, in __call__
+[rank0]:     return super().__call__(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1879, in _call_impl
+[rank0]:     return inner()
+[rank0]:            ^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1827, in inner
+[rank0]:     result = forward_call(*args, **kwargs)
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 172, in wrapped_func
+[rank0]:     return func(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1062, in forward
+[rank0]:     hidden_states = self.post_attention_layernorm(hidden_states)
+[rank0]:                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 877, in forward
+[rank0]:     variance = hidden_states.pow(2).mean(-1, keepdim=True)
+[rank0]:                ^^^^^^^^^^^^^^^^^^^^
+[rank0]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 80.00 MiB. GPU 0 has a total capacity of 79.10 GiB of which 37.75 MiB is free. Process 104831 has 79.04 GiB memory in use. Of the allocated memory 70.68 GiB is allocated by PyTorch, and 6.73 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/finetune.py", line 35, in <module>
+[rank1]:     main()
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/finetune.py", line 31, in main
+[rank1]:     recipe.run_train_validation_loop()
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/recipes/vlm/finetune.py", line 919, in run_train_validation_loop
+[rank1]:     log_data = self._run_train_optim_step(batches, self.max_grad_norm)
+[rank1]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/recipes/vlm/finetune.py", line 1008, in _run_train_optim_step
+[rank1]:     out = self.model(**batch)
+[rank1]:           ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1879, in _call_impl
+[rank1]:     return inner()
+[rank1]:            ^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1827, in inner
+[rank1]:     result = forward_call(*args, **kwargs)
+[rank1]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/_transformers/auto_model.py", line 91, in wrapper
+[rank1]:     return func(self, *args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+[rank1]:     outputs = func(self, *args, **kwargs)
+[rank1]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1898, in forward
+[rank1]:     outputs = self.model(
+[rank1]:               ^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+[rank1]:     outputs = func(self, *args, **kwargs)
+[rank1]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1776, in forward
+[rank1]:     outputs = self.language_model(
+[rank1]:               ^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+[rank1]:     outputs = func(self, *args, **kwargs)
+[rank1]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1396, in forward
+[rank1]:     layer_outputs = decoder_layer(
+[rank1]:                     ^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/modeling_layers.py", line 94, in __call__
+[rank1]:     return super().__call__(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1879, in _call_impl
+[rank1]:     return inner()
+[rank1]:            ^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1827, in inner
+[rank1]:     result = forward_call(*args, **kwargs)
+[rank1]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 172, in wrapped_func
+[rank1]:     return func(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 1062, in forward
+[rank1]:     hidden_states = self.post_attention_layernorm(hidden_states)
+[rank1]:                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/inspire/ssd/project/sais-bio/public/tupeng/eDstar/examples/vlm_finetune/../../nemo_automodel/components/models/qwen3_vl_block/modeling_qwen3_vl.py", line 877, in forward
+[rank1]:     variance = hidden_states.pow(2).mean(-1, keepdim=True)
+[rank1]:                ^^^^^^^^^^^^^^^^^^^^
+[rank1]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 80.00 MiB. GPU 1 has a total capacity of 79.10 GiB of which 35.75 MiB is free. Process 104839 has 79.04 GiB memory in use. Of the allocated memory 70.61 GiB is allocated by PyTorch, and 6.80 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+W0313 16:57:16.306000 359896 site-packages/torch/distributed/elastic/multiprocessing/api.py:900] Sending process 360018 closing signal SIGTERM
+E0313 16:57:17.630000 359896 site-packages/torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 1 (pid: 360019) of binary: /inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/bin/python3.12
+Traceback (most recent call last):
+  File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/bin/torchrun", line 7, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 357, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/distributed/run.py", line 901, in main
+    run(args)
+  File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in run
+    elastic_launch(
+  File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 143, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/inspire/ssd/project/sais-bio/public/tupeng/anaconda3/envs/nemo/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 277, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+examples/vlm_finetune/finetune.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-03-13_16:57:16
+  host      : str2str--7491c0efb757-mgnl5xhhkb
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 360019)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================

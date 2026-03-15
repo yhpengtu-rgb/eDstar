@@ -1,0 +1,8 @@
+
+from transformers import AutoConfig, AutoModelForImageTextToText
+from nemo_automodel.components.models.qwen3_vl_block.modeling_qwen3_vl import Qwen3VLBlockForConditionalGeneration
+from nemo_automodel.components.models.qwen3_vl_block.configuration_qwen3_vl import Qwen3VLBlockConfig
+
+target_model_type = "qwen3_vl_block"
+AutoConfig.register(target_model_type, Qwen3VLBlockConfig)
+AutoModelForImageTextToText.register(Qwen3VLBlockConfig, Qwen3VLBlockForConditionalGeneration)
