@@ -2,3 +2,13 @@ datasets/
 logits_results/
 pretrained_models/
 exps/
+logs/
+# 排除所有 Python 轮子文件
+*.whl
+# 排除模型权重（如果 eDstar 产生这些）
+*.pth
+*.ckpt
+*.onnx
+# 排除 build 产物
+dist/
+build/

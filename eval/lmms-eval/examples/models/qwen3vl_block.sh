@@ -5,7 +5,6 @@ source /inspire/hdd/project/chineseculture/public/chenbaoyou/miniconda3/bin/acti
 conda activate nemo
 
 export PYTHONPATH=/inspire/hdd/project/chineseculture/public/chenbaoyou/workspace/Automodel
-export HF_TOKEN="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"
 export HF_ENDPOINT=https://hf-mirror.com
 export HF_HUB_READ_TIMEOUT=300
 
